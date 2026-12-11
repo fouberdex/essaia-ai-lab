@@ -1,0 +1,83 @@
+[
+  {
+    "id": "00",
+    "title": "Python pour la Data Science",
+    "objective": "Manipuler les mesures avec NumPy et pandas ; produire une figure reproductible.",
+    "situation": "Décrire les données de séchage sans confondre mesures et lots.",
+    "work": "Calculer les statistiques globales puis par lot. Modifier le seuil de température du filtre ; interpréter les différences.",
+    "deliverable": "Un tableau de synthèse avec unités, un histogramme et un commentaire de 150 mots.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"sechage_synthetique.csv\")\nprint(df.shape, \"lots :\", df.lot.nunique())\nprint(df.groupby(\"lot\").humidite_finale_pct.mean().describe())\nseuil = 60\nprint(df.loc[df.temperature_C > seuil, \"humidite_finale_pct\"].describe())\ndf.humidite_finale_pct.hist(bins=15)\nplt.xlabel(\"Humidité finale (%)\")\nplt.ylabel(\"Nombre de mesures\")\nplt.show()\n# Comparaison de deux mesures\nplt.figure()\nplt.scatter(df.temperature_C, df.humidite_finale_pct, c=df.temps_min, cmap=\"viridis\", s=18)\nplt.colorbar(label=\"Temps (min)\")\nplt.xlabel(\"Température (°C)\"); plt.ylabel(\"Humidité finale (%)\")\nplt.title(\"Séchage : 240 mesures synthétiques\")\nplt.show()\n"
+  },
+  {
+    "id": "01",
+    "title": "Fundamentals of Machine Learning I",
+    "objective": "Distinguer Regression, Classification, Clustering ; apprendre un premier modèle.",
+    "situation": "Prédire l’humidité finale avant de disposer de sa mesure.",
+    "work": "Séparer les lots ; comparer la prédiction à une moyenne naïve. Modifier la liste de features, sans ajouter la target ni le défaut.",
+    "deliverable": "Un graphique mesuré-prédit, les deux RMSE en points d’humidité et une discussion sur le test.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import GroupShuffleSplit\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.metrics import mean_squared_error\n\ndf = pd.read_csv(\"sechage_synthetique.csv\")\nX = df[[\"temperature_C\", \"temps_min\", \"debit_ms\", \"humidite_initiale_pct\"]]\ny = df.humidite_finale_pct\ntr, te = next(GroupShuffleSplit(n_splits=1, test_size=.2, random_state=42).split(X,y,df.lot))\nassert not set(df.lot.iloc[tr]) & set(df.lot.iloc[te])\nfor model in [DummyRegressor(), LinearRegression()]:\n    model.fit(X.iloc[tr], y.iloc[tr])\n    p = model.predict(X.iloc[te])\n    print(type(model).__name__, \"RMSE =\", mean_squared_error(y.iloc[te],p)**.5)\nplt.scatter(y.iloc[te], p)\na,b = min(y.iloc[te].min(), p.min()), max(y.iloc[te].max(), p.max())\nplt.plot([a,b],[a,b], \"--\")\nplt.xlabel(\"Mesurée (%)\"); plt.ylabel(\"Prédite (%)\")\nplt.title(\"Prédiction sur les lots de test — Linear Regression\")\nplt.show()\n"
+  },
+  {
+    "id": "02A",
+    "title": "Fundamentals of Machine Learning II",
+    "objective": "Diagnostiquer la généralisation, le Data Leakage et le déséquilibre.",
+    "situation": "Comparer une validation par lignes et par lots, sur la même méthode.",
+    "work": "Expliquer le nombre de lots communs entre les partitions. Comparer les RMSE et expliquer pourquoi un meilleur score apparent ne prouve pas la généralisation.",
+    "deliverable": "Tableau des partitions et scores, justification du protocole à retenir.",
+    "code": "import pandas as pd\nfrom sklearn.model_selection import KFold, GroupKFold\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.metrics import mean_squared_error\n\ndf = pd.read_csv(\"sechage_synthetique.csv\")\nX = df[[\"temperature_C\", \"temps_min\", \"debit_ms\", \"humidite_initiale_pct\"]]\ny = df.humidite_finale_pct\nall_errors={}\nfor name, cv in [(\"Lignes\", KFold(5,shuffle=True,random_state=42)),(\"Lots\",GroupKFold(5))]:\n    errors=[]\n    for tr,te in cv.split(X,y,df.lot):\n        model=RandomForestRegressor(n_estimators=50,random_state=42).fit(X.iloc[tr],y.iloc[tr])\n        errors.append(mean_squared_error(y.iloc[te],model.predict(X.iloc[te]))**.5)\n        print(name,\"lots communs\",len(set(df.lot.iloc[tr]) & set(df.lot.iloc[te])))\n    all_errors[name]=errors\n    print(name,\"RMSE moyenne\",sum(errors)/len(errors))\n# Comparer les erreurs sur chaque fold et non uniquement leur moyenne.\nimport matplotlib.pyplot as plt\nplt.figure()\nplt.boxplot([all_errors[\"Lignes\"], all_errors[\"Lots\"]], labels=[\"Lignes\", \"Lots\"])\nplt.ylabel(\"RMSE (points d’humidité)\"); plt.title(\"Validation croisée : 5 folds\")\nplt.show()\n"
+  },
+  {
+    "id": "02B",
+    "title": "Machine Learning : modèles mathématiques",
+    "objective": "Comprendre les distances, les centroïdes et la partition.",
+    "situation": "Explorer des régimes de procédé avec K-means.",
+    "work": "Tester k=2,3,4,5 avec standardisation. Comparer inertia et silhouette ; examiner les profils par cluster dans les unités originales.",
+    "deliverable": "Courbe de silhouette, profils des groupes et discussion sur leur signification physique.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import silhouette_score\n\ndf = pd.read_csv(\"sechage_synthetique.csv\").groupby(\"lot\").mean(numeric_only=True)\ncols=[\"temperature_C\",\"temps_min\",\"debit_ms\",\"humidite_initiale_pct\"]\nX=StandardScaler().fit_transform(df[cols])\ns=[]\nfor k in range(2,6):\n    m=KMeans(n_clusters=k,n_init=10,random_state=42).fit(X)\n    s.append(silhouette_score(X,m.labels_))\n    print(k,m.inertia_,s[-1])\n    if k==3: print(df[cols].groupby(m.labels_).mean())\nplt.plot(range(2,6),s,marker=\"o\")\nplt.xlabel(\"k\"); plt.ylabel(\"Silhouette\")\nplt.title(\"Choisir k : score de silhouette\")\nplt.show()\nfrom sklearn.decomposition import PCA\ncoords = PCA(n_components=3).fit_transform(X)\nlabels = KMeans(n_clusters=3,n_init=10,random_state=42).fit_predict(X)\nfig = plt.figure(); ax = fig.add_subplot(111, projection=\"3d\")\nax.scatter(*coords.T, c=labels, cmap=\"viridis\", s=28)\nax.set(xlabel=\"PC1\", ylabel=\"PC2\", zlabel=\"PC3\", title=\"Projection PCA — 60 lots\")\nplt.show()\n"
+  },
+  {
+    "id": "03",
+    "title": "Dataset Loading",
+    "objective": "Charger, inspecter et documenter un dataset ; distinguer X, y et groupes.",
+    "situation": "Établir un inventaire des mesures du laboratoire.",
+    "work": "Vérifier le schéma, les types, les valeurs manquantes et les doublons ; produire un export par lot distinct du fichier raw.",
+    "deliverable": "Un CSV dérivé, un dictionnaire de données et un rapport de contrôles.",
+    "code": "import pandas as pd\nfrom pathlib import Path\n\npath=Path(\"sechage_mesures_manquantes.csv\")\ndf=pd.read_csv(path)\nprint(df.dtypes)\nprint(\"Dimensions\",df.shape,\"lots\",df.lot.nunique())\nprint(\"NA par colonne\",df.isna().sum())\nprint(\"Doublons exacts\",df.duplicated().sum())\nprint(df.groupby(\"lot\").size().value_counts())\nsummary=df.groupby(\"lot\",as_index=False).agg(n=(\"lot\",\"size\"),humidite=(\"humidite_finale_pct\",\"mean\"))\nsummary.to_csv(\"synthese_lots.csv\",index=False)\nprint(summary.head().to_string(index=False))\nimport matplotlib.pyplot as plt\nplt.figure(); df.isna().sum().plot.barh(color=\"#217b80\")\nplt.xlabel(\"Valeurs manquantes\"); plt.title(\"Audit des colonnes\")\nplt.tight_layout(); plt.show()\n"
+  },
+  {
+    "id": "04",
+    "title": "Data Preprocessing & Feature Selection",
+    "objective": "Construire une Pipeline sans fuite de données ; explorer la PCA.",
+    "situation": "Traiter des valeurs manquantes artificielles dans les mesures de séchage.",
+    "work": "Comparer les variances expliquées et les scores CV d’un modèle avec et sans PCA. Ne pas imputer la target ; expliciter les lignes exclues.",
+    "deliverable": "Tableau des NA, variance expliquée et comparaison des RMSE groupées.",
+    "code": "import pandas as pd\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.linear_model import Ridge\nfrom sklearn.model_selection import GroupKFold, cross_val_score\n\ndf=pd.read_csv(\"sechage_mesures_manquantes.csv\")\nprint(df.isna().sum())\ndf=df.dropna(subset=[\"lot\",\"humidite_finale_pct\"])\nX=df[[\"temperature_C\",\"temps_min\",\"debit_ms\",\"humidite_initiale_pct\"]]\ny=df.humidite_finale_pct\nfor n in [None,2]:\n    steps=[SimpleImputer(strategy=\"median\"),StandardScaler()]\n    if n is not None: steps.append(PCA(n_components=n))\n    model=make_pipeline(*steps,Ridge(alpha=1))\n    scores=-cross_val_score(model,X,y,groups=df.lot,cv=GroupKFold(5),scoring=\"neg_root_mean_squared_error\")\n    print(\"PCA\",n,\"RMSE\",scores.mean())\n# Exploration descriptive sur les lots d'un train séparé uniquement.\nfrom sklearn.model_selection import GroupShuffleSplit\ntr,_=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42).split(X,y,df.lot))\np=make_pipeline(SimpleImputer(strategy=\"median\"),StandardScaler(),PCA(n_components=4)).fit(X.iloc[tr])\nprint(\"Variance expliquée (train)\",p[-1].explained_variance_ratio_)\nimport matplotlib.pyplot as plt\nplt.figure(); plt.bar(range(1,5),p[-1].explained_variance_ratio_*100,color=\"#217b80\")\nplt.xlabel(\"Composante principale\"); plt.ylabel(\"Variance expliquée (%)\")\nplt.title(\"PCA ajustée sur le train uniquement\"); plt.show()\n"
+  },
+  {
+    "id": "05",
+    "title": "Machine Learning Algorithms",
+    "objective": "Comparer des algorithmes à protocole constant.",
+    "situation": "Sélectionner un modèle candidat pour prédire l’humidité finale.",
+    "work": "Comparer Dummy, Ridge, SVR et Random Forest en validation groupée sur le train. Ajuster les hyperparamètres uniquement sur train ; ne pas utiliser le test pour sélectionner.",
+    "deliverable": "Tableau des RMSE moyenne et dispersion, choix argumenté et résultat final sur test.",
+    "code": "import pandas as pd\nfrom sklearn.model_selection import GroupShuffleSplit,GroupKFold,cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import Ridge\nfrom sklearn.svm import SVR\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.metrics import mean_squared_error\n\ndf=pd.read_csv(\"sechage_synthetique.csv\")\nX=df[[\"temperature_C\",\"temps_min\",\"debit_ms\",\"humidite_initiale_pct\"]]; y=df.humidite_finale_pct\ntr,te=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42).split(X,y,df.lot))\nmodels={\"Dummy\":DummyRegressor(),\"Ridge\":make_pipeline(StandardScaler(),Ridge()),\"SVR\":make_pipeline(StandardScaler(),SVR(C=10)),\"Forest\":RandomForestRegressor(n_estimators=100,random_state=42)}\nresults={}\nfor name,m in models.items():\n    scores=-cross_val_score(m,X.iloc[tr],y.iloc[tr],groups=df.lot.iloc[tr],cv=GroupKFold(5),scoring=\"neg_root_mean_squared_error\")\n    results[name]=scores.mean(); print(name,scores.mean(),scores.std())\nbest=min(results,key=results.get); m=models[best].fit(X.iloc[tr],y.iloc[tr])\nprint(\"Test final\",best,mean_squared_error(y.iloc[te],m.predict(X.iloc[te]))**.5)\nimport matplotlib.pyplot as plt\nplt.figure(); plt.barh(list(results), list(results.values()), color=\"#217b80\")\nplt.xlabel(\"RMSE moyenne CV (points d’humidité)\"); plt.title(\"Comparaison sur les lots d’entraînement\")\nplt.tight_layout(); plt.show()\n"
+  },
+  {
+    "id": "06",
+    "title": "Artificial Intelligence I : Applied ML",
+    "objective": "Analyser les erreurs de classification et définir une décision opérationnelle.",
+    "situation": "Détecter le défaut d’humidité synthétique sans utiliser l’humidité finale.",
+    "work": "Fixer un seuil de décision sur une validation indépendante ; comparer precision et recall. Le seuil de 25 % définissant le défaut est pédagogique, non réglementaire.",
+    "deliverable": "Matrice de confusion, justification du seuil et proposition de contrôle de confirmation.",
+    "code": "import pandas as pd\nfrom sklearn.model_selection import GroupShuffleSplit\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix,precision_score,recall_score\n\ndf=pd.read_csv(\"sechage_synthetique.csv\")\nX=df[[\"temperature_C\",\"temps_min\",\"debit_ms\",\"humidite_initiale_pct\"]]; y=df.defaut\ntr,te=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42).split(X,y,df.lot))\na,b=next(GroupShuffleSplit(n_splits=1,test_size=.25,random_state=7).split(X.iloc[tr],y.iloc[tr],df.lot.iloc[tr]))\ntrain,val=tr[a],tr[b]\nm=make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000)).fit(X.iloc[train],y.iloc[train])\np=m.predict_proba(X.iloc[val])[:,1]\nfor t in [.3,.5,.7]:\n    c=p>=t; print(\"Validation\",t,precision_score(y.iloc[val],c,zero_division=0),recall_score(y.iloc[val],c,zero_division=0))\n# Fixer la politique de choix avant de consulter le test.\nthreshold=.5\nc=m.predict_proba(X.iloc[te])[:,1]>=threshold\nprint(\"Test au seuil fixé\",threshold,confusion_matrix(y.iloc[te],c,labels=[0,1]))\nimport matplotlib.pyplot as plt\ncm=confusion_matrix(y.iloc[te],c,labels=[0,1])\nfig,ax=plt.subplots(); ax.imshow(cm,cmap=\"Blues\")\nfor i in range(2):\n    for j in range(2): ax.text(j,i,str(cm[i,j]),ha=\"center\",va=\"center\",color=\"black\" if cm[i,j]<cm.max()/2 else \"white\")\nax.set(xticks=[0,1],yticks=[0,1],xlabel=\"Classe prédite\",ylabel=\"Classe réelle\",title=\"Test : seuil fixé avant évaluation\")\nplt.show()\n"
+  },
+  {
+    "id": "07",
+    "title": "Artificial Intelligence II : Deep Neural Networks",
+    "objective": "Relier architecture, activation, loss et généralisation.",
+    "situation": "Entraîner un petit MLP sur les variables de séchage.",
+    "work": "Modifier le nombre de neurones et alpha ; comparer sur validation groupée. Observer la loss d’entraînement sans la confondre avec la performance de validation.",
+    "deliverable": "Courbe de loss et comparaison RMSE validation, discussion sur le coût et la convergence.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import GroupShuffleSplit\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neural_network import MLPRegressor\nfrom sklearn.metrics import mean_squared_error\n\ndf=pd.read_csv(\"sechage_synthetique.csv\")\nX=df[[\"temperature_C\",\"temps_min\",\"debit_ms\",\"humidite_initiale_pct\"]]; y=df.humidite_finale_pct\ntr,te=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42).split(X,y,df.lot))\na,b=next(GroupShuffleSplit(n_splits=1,test_size=.25,random_state=7).split(X.iloc[tr],y.iloc[tr],df.lot.iloc[tr]))\ntrain,val=tr[a],tr[b]\nfor arch in [(8,), (16,8)]:\n    m=make_pipeline(StandardScaler(),MLPRegressor(hidden_layer_sizes=arch,alpha=.01,max_iter=1500,random_state=42)).fit(X.iloc[train],y.iloc[train])\n    print(arch,\"RMSE validation\",mean_squared_error(y.iloc[val],m.predict(X.iloc[val]))**.5,\"iterations\",m[-1].n_iter_)\n    plt.plot(m[-1].loss_curve_,label=str(arch))\nplt.xlabel(\"Iteration\"); plt.ylabel(\"Training loss\"); plt.legend()\nplt.title(\"Training loss : comparaison des architectures\")\nplt.show()\n"
+  }
+]
