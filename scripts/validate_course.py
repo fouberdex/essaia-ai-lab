@@ -79,7 +79,7 @@ def generated_cells(manifest, chapter):
         data_cells = []
     else:
         path, = chapter["datasets"]
-        csv_text = Path(path).read_bytes().decode("utf-8")
+        csv_text = Path(path).read_text(encoding="utf-8")
         data_note = (f"Le jeu synthétique [`{Path(path).name}`]({manifest['pages_url']}{path}) "
                      "est intégré ci-dessous à partir du CSV de référence. "
                      "Exécutez cette cellule pour créer `dataset.csv` dans le runtime Colab.")
