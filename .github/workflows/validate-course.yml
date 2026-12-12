@@ -18,6 +18,7 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: scripts/requirements.txt
+      - run: node scripts/check_course_links.cjs
       - run: python -m pip install -r scripts/requirements.txt
       - run: python scripts/validate_course.py --require-moodle --execute
         env:

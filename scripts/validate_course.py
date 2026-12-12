@@ -211,12 +211,17 @@ def check_site():
 
 def execute(paths):
     from nbclient import NotebookClient
+    from nbclient.exceptions import CellExecutionError, CellTimeoutError
 
     for path in sorted(paths):
         with tempfile.TemporaryDirectory(prefix="essaia-") as directory:
             nb = nbformat.read(path, as_version=4)
-            NotebookClient(nb, timeout=150, kernel_name="python3",
-                           resources={"metadata": {"path": directory}}).execute()
+            try:
+                NotebookClient(nb, timeout=150, kernel_name="python3",
+                               resources={"metadata": {"path": directory}}).execute()
+            except (CellExecutionError, CellTimeoutError) as error:
+                require(False, f"Exécution échouée dans {path} ({type(error).__name__})")
+                continue
             exported = Path(directory) / path.name
             nbformat.write(nb, exported)
             nbformat.validate(nbformat.read(exported, as_version=4))
