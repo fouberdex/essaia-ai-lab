@@ -1,0 +1,356 @@
+{
+  "repository": {
+    "owner": "fouberdex",
+    "name": "essaia-ai-lab",
+    "branch": "main"
+  },
+  "pages_url": "https://fouberdex.github.io/essaia-ai-lab/",
+  "moodle": {
+    "origin": "https://moodle.essaia.dz",
+    "course_id": 355
+  },
+  "student_guide": "guide-etudiant.html",
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "Introduction à l’IA et aux sciences alimentaires",
+      "objective": "Identifier une tâche, sa cible et son utilité scientifique, sans entraîner de modèle.",
+      "notebook": {
+        "path": "notebooks/cours/TP_01.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [],
+      "moodle": {
+        "section_id": 3098,
+        "support_id": 6759,
+        "instructions_id": 6760,
+        "zip_id": 6761,
+        "help_id": 6763,
+        "assignment_id": 6826,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Une fiche problème : objectif, variables, unité, preuve et décision.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c02",
+      "title": "Python Environment & Scientific Computing",
+      "objective": "Manipuler tableaux, fonctions et statistiques élémentaires avec Python.",
+      "notebook": {
+        "path": "notebooks/cours/TP_02.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [],
+      "moodle": {
+        "section_id": 3099,
+        "support_id": 6765,
+        "instructions_id": 6766,
+        "zip_id": 6767,
+        "help_id": 6769,
+        "assignment_id": 6827,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Code annoté et graphique légendé.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c03",
+      "title": "Data Acquisition & Dataset Loading",
+      "objective": "Importer, documenter et auditer les données avant toute transformation apprise.",
+      "notebook": {
+        "path": "notebooks/cours/TP_03.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3100,
+        "support_id": 6771,
+        "instructions_id": 6772,
+        "zip_id": 6773,
+        "help_id": 6775,
+        "assignment_id": 6828,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "CSV brut + dictionnaire + audit.",
+        "formats": [
+          "ipynb",
+          "csv"
+        ]
+      }
+    },
+    {
+      "id": "c04",
+      "title": "Exploratory Data Analysis (EDA)",
+      "objective": "Décrire la variabilité et les relations avant de préparer un modèle.",
+      "notebook": {
+        "path": "notebooks/cours/TP_04.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3101,
+        "support_id": 6777,
+        "instructions_id": 6778,
+        "zip_id": 6779,
+        "help_id": 6781,
+        "assignment_id": 6829,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Rapport EDA avec histogramme, nuage et interprétation.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c05",
+      "title": "Data Preprocessing & Feature Engineering",
+      "objective": "Construire des transformations reproductibles sans fuite de données.",
+      "notebook": {
+        "path": "notebooks/cours/TP_05.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_mesures_manquantes.csv"
+      ],
+      "moodle": {
+        "section_id": 3102,
+        "support_id": 6783,
+        "instructions_id": 6784,
+        "zip_id": 6785,
+        "help_id": 6787,
+        "assignment_id": 6830,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Pipeline de transformations et preuve de séparation.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c06",
+      "title": "Fundamentals of Machine Learning",
+      "objective": "Relier tâche, Features, modèle, Loss Function, optimisation et prédiction.",
+      "notebook": {
+        "path": "notebooks/cours/TP_06.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3103,
+        "support_id": 6789,
+        "instructions_id": 6790,
+        "zip_id": 6791,
+        "help_id": 6793,
+        "assignment_id": 6831,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Prédiction comparée à une baseline et justification mathématique.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c07",
+      "title": "Machine Learning Algorithms",
+      "objective": "Comprendre les mécanismes et hypothèses des familles d’algorithmes.",
+      "notebook": {
+        "path": "notebooks/cours/TP_07.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3104,
+        "support_id": 6795,
+        "instructions_id": 6796,
+        "zip_id": 6797,
+        "help_id": 6799,
+        "assignment_id": 6832,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Tableau comparatif de familles, hypothèses et erreurs de validation.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c08",
+      "title": "Model Evaluation, Validation & Optimization",
+      "objective": "Mesurer la généralisation, diagnostiquer le surapprentissage et sélectionner les hyperparamètres.",
+      "notebook": {
+        "path": "notebooks/cours/TP_08.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3105,
+        "support_id": 6801,
+        "instructions_id": 6802,
+        "zip_id": 6803,
+        "help_id": 6805,
+        "assignment_id": 6833,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Métriques, protocole de sélection et analyse critique.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c09",
+      "title": "Applied Machine Learning in Food Science",
+      "objective": "Construire des études de cas complètes et discuter leur validité industrielle.",
+      "notebook": {
+        "path": "notebooks/cours/TP_09.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3106,
+        "support_id": 6807,
+        "instructions_id": 6808,
+        "zip_id": 6809,
+        "help_id": 6811,
+        "assignment_id": 6834,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Une étude de cas complète avec baseline, validation et limites.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    },
+    {
+      "id": "c10",
+      "title": "Deep Learning & Neural Networks",
+      "objective": "Comprendre et expérimenter les architectures neuronales et la rétropropagation.",
+      "notebook": {
+        "path": "notebooks/cours/TP_10.ipynb",
+        "version": "2.1"
+      },
+      "datasets": [
+        "data/cours/sechage_synthetique.csv"
+      ],
+      "moodle": {
+        "section_id": 3107,
+        "support_id": 6813,
+        "instructions_id": 6814,
+        "zip_id": 6815,
+        "help_id": 6817,
+        "assignment_id": 6835,
+        "assignment_visibility": "hidden"
+      },
+      "deliverables": {
+        "description": "Comparaison de réseaux, courbes et commentaire de convergence.",
+        "formats": [
+          "ipynb"
+        ]
+      }
+    }
+  ],
+  "legacy_notebooks": [
+    {
+      "id": "00",
+      "chapter_id": "c02",
+      "path": "notebooks/TP_00.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "01",
+      "chapter_id": "c06",
+      "path": "notebooks/TP_01.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "02A",
+      "chapter_id": "c08",
+      "path": "notebooks/TP_02A.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "02B",
+      "chapter_id": "c06",
+      "path": "notebooks/TP_02B.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "03",
+      "chapter_id": "c03",
+      "path": "notebooks/TP_03.ipynb",
+      "datasets": [
+        "data/sechage_mesures_manquantes.csv"
+      ]
+    },
+    {
+      "id": "04",
+      "chapter_id": "c05",
+      "path": "notebooks/TP_04.ipynb",
+      "datasets": [
+        "data/sechage_mesures_manquantes.csv"
+      ]
+    },
+    {
+      "id": "05",
+      "chapter_id": "c07",
+      "path": "notebooks/TP_05.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "06",
+      "chapter_id": "c09",
+      "path": "notebooks/TP_06.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    },
+    {
+      "id": "07",
+      "chapter_id": "c10",
+      "path": "notebooks/TP_07.ipynb",
+      "datasets": [
+        "data/sechage_synthetique.csv"
+      ]
+    }
+  ]
+}
