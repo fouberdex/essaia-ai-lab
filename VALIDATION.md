@@ -1,6 +1,6 @@
 # Matrice de validation ESSAIA
 
-Le résultat concerne la branche de revue et le cours Moodle 355. GitHub Pages continue de publier depuis `main`. Les liens Colab de la colonne **Publication** sont construits pour ce déploiement. Le lien **Moodle** est celui utilisé dans les consignes et les pages d’aide. nom de fichier et sa première cellule ont été vérifiés dans Colab avec la session Google disponible.
+Le résultat concerne la branche de revue et le cours Moodle 355. GitHub Pages continue de publier depuis `main`. Les liens Colab de la colonne **Publication** sont construits pour ce déploiement. Le lien **Moodle** est celui utilisé dans les consignes et les pages d’aide. Le nom du fichier et sa première cellule ont été vérifiés dans Colab avec la session Google disponible.
 
 **PASS** indique une interaction ou une exécution observée. **STATICALLY VALIDATED** indique une vérification structurelle. **FAIL** indique un échec observé. **BLOCKED** indique une opération bloquée. **NOT TESTED** indique une opération non testée.
 
